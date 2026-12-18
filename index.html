@@ -14,12 +14,30 @@
   #toggle{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);font:inherit;font-family:Georgia,"Times New Roman",serif;font-size:16px;letter-spacing:.05em;color:#2a2233;background:#e9c46a;border:0;border-radius:99px;padding:12px 26px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);z-index:5}
   #toggle:hover{filter:brightness(1.06)}
   #toggle:focus-visible{outline:2px solid #fff;outline-offset:3px}
+  #gate{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 50% 20%,#1d2f4f 0%,#0f1a2e 70%);font-family:Georgia,"Times New Roman",serif;color:#fbf5e6}
+  .gate-box{text-align:center;padding:24px;max-width:360px}
+  #gate h1{font-size:28px;font-weight:normal;margin:0 0 8px}
+  #gate p{opacity:.8;margin:8px 0}
+  #gate input{font:inherit;font-size:16px;padding:10px 14px;border-radius:8px;border:0;width:100%;box-sizing:border-box}
+  #gate button{font:inherit;margin-top:12px;color:#2a2233;background:#e9c46a;border:0;border-radius:99px;padding:10px 26px;cursor:pointer}
+  #gate-msg{color:#f4a6a6;min-height:1.2em}
 </style>
 </head>
 <body>
 <canvas id="scene" role="img" aria-label="Julekort til Daniella med et juletre som springer opp når kortet åpnes"></canvas>
 <p class="hint">Dra for å snu kortet · klikk for å åpne</p>
 <button id="toggle" type="button" aria-expanded="false">Åpne kortet</button>
+
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+  <div class="gate-box">
+    <h1 id="gate-title">Julekort til Daniella</h1>
+    <p>Skriv inn passordet for å åpne kortet.</p>
+    <input id="gate-input" type="password" autocomplete="off" aria-label="Passord">
+    <br>
+    <button id="gate-btn" type="button">Åpne</button>
+    <p id="gate-msg" role="status"></p>
+  </div>
+</div>
 
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
@@ -454,6 +472,19 @@ function frame(){
   renderer.render(scene,camera);
   requestAnimationFrame(frame);
 }
+// Password gate. The password is written in plain text, so anyone who reads the page source can find it.
+const PASSWORD='bytt-meg';
+const gate=document.getElementById('gate');
+const gateIn=document.getElementById('gate-input');
+const gateMsg=document.getElementById('gate-msg');
+function tryOpen(){
+  if(gateIn.value===PASSWORD){gate.style.display='none';gateIn.value='';}
+  else{gateMsg.textContent='Feil passord, prøv igjen.';gateIn.select();}
+}
+document.getElementById('gate-btn').addEventListener('click',tryOpen);
+gateIn.addEventListener('keydown',e=>{if(e.key==='Enter')tryOpen();});
+gateIn.focus();
+
 setOpen(false);
 frame();
 </script>
